@@ -25,4 +25,4 @@ jobs:
         run: mvn -B package --file pom.xml
 
       - name: Run manual tests
-        run: mvn -B exec:java -Dexec.mainClass="test.StudentManualTest" -Dexec.classpathScope=test
+        run: mvn -B exec:java -Dexec.mainClass="tests.StudentManualTest" -Dexec.classpathScope=test -e
