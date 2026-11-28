@@ -1,6 +1,6 @@
 ## О задании ![Java CI with Maven](https://github.com/Kapitak/Clue/actions/workflows/maven.yml/badge.svg)
 
-Необходимо написать приложение, реализующее **алгоритм сортировки** выбранного класса. 
+Необходимо написать приложение, реализующее **алгоритм сортировки** выбранного класса.
 
 ### Требования к репозиторию
 
@@ -99,7 +99,7 @@ cd ASTON
 mvn clean package
 
 # Запуск
-java -jar target/aston-sorting-app-1.0-SNAPSHOT.jar
+java -cp target/aston-sorting-app-1.0-SNAPSHOT.jar app.Main
 ```
 
 ---
@@ -114,12 +114,17 @@ ASTON/
 ├── src/
 │   ├── main/
 │   │   └──                    # Основной код
-│   └── test/
-│       └──                    # Тесты
-├── .editorconfig              # Единый стиль оформления кода 
+│   │       ├── app/           # Main
+│   │       ├── exception/     # StudentValidationException
+│   │       ├── model/         # Student + Builder
+│   │       └── validation/    # StudentValidator
+│   └── test/                 # Тесты
+│       └── java/
+│           └── tests/          # StudentManualTest
+├── .editorconfig              # Единый стиль оформления кода
 ├── .gitignore                 # Фильтр файлов
 ├── pom.xml                    # Maven-конфигурация
-└── README.md                  
+└── README.md
 ```
 
 ---
