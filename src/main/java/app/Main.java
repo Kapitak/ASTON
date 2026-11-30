@@ -1,15 +1,14 @@
 package app;
 
-import exception.StudentValidationException;
-import model.Student;
+import model.StudentFiller;
+import model.StudentList;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.nio.file.Path;
 import java.util.Scanner;
 
 /**
  * Точка входа приложения. Реализует интерактивный цикл работы со
- * студентами: ручное заполнение коллекции, вывод и очистку.
+ * студентами:  заполнение коллекции, вывод, выбор сортировки, очистку.
  * <p>Выход из цикла возможен только по явному выбору пользователя
  * (пункт {@code 0}). Все вводимые данные проходят валидацию через
  * {@link model.Student.Builder}.</p>
@@ -20,14 +19,13 @@ public class Main {
     private static final int MIN_SIZE = 1;
     private static final int MAX_SIZE = 100;
 
-    private static List<Student> students = new ArrayList<>();
+    private static StudentList  students = new StudentList();
 
     /**
      * Запускает главный цикл программы.
      * <p>На каждой итерации печатает меню, читает пункт и вызывает
      * соответствующий обработчик. Завершается только по выбору
      * пользователя (пункт {@code 0}).</p>
-     *
      * @param args аргументы командной строки (не используются)
      */
     public static void main(String[] args) {
@@ -38,24 +36,24 @@ public class Main {
             int choice = readInt("Ваш выбор: ");
 
             switch (choice) {
-                case 1:
-                    fillManually();
-                    break;
-                case 2:
-                    printStudents();
-                    break;
-                case 3:
-                    clearStudents();
-                    break;
-                case 0:
+                case 1 -> fill(Source.MANUAL);
+                case 2 -> fill(Source.RANDOM);
+                case 3 -> fill(Source.FILE);
+                case 4 -> printStudents();
+               // case 5 -> chooseSorting(); НЕТУ!!!
+               // case 6 -> performSorting(); НЕТУ!!!!
+                case 7 -> clearStudents();
+                case 0 -> {
                     running = false;
                     System.out.println("Выход из программы.");
-                    break;
-                default:
-                    System.out.println("Неверный пункт меню. Повторите ввод.");
+                }
+                default -> System.out.println("Неверный пункт меню. Повторите ввод.");
             }
         }
     }
+
+    /** Источник данных для заполнения коллекции. */
+    private enum Source { MANUAL, RANDOM, FILE }
 
     /**
      * Печатает главное меню приложения.
@@ -63,85 +61,54 @@ public class Main {
      * 'очистить коллекцию' и 'выход'.</p>
      */
     private static void printMenu() {
-        System.out.println();
-        System.out.println("Student + Builder");
-        System.out.println("1. Заполнить коллекцию вручную");
-        System.out.println("2. Показать всех студентов");
-        System.out.println("3. Очистить коллекцию");
-        System.out.println("0. Выход\n");
+        System.out.println("\n1. Заполнить вручную");
+        System.out.println("2. Заполнить случайными значениями");
+        System.out.println("3. Заполнить из файла");
+        System.out.println("4. Показать всех студентов");
+        System.out.println("5. Выбрать алгоритм сортировки");
+        System.out.println("6. Отсортировать коллекцию");
+        System.out.println("7. Очистить коллекцию");
+        System.out.println("0. Выход");
     }
 
     /**
-     * Реализует режим ручного заполнения коллекции студентами.
-     * <p>Если коллекция уже непуста, сначала спрашивает подтверждение
-     * замены. Затем запрашивает длину, читает ровно столько валидных
-     * студентов (невалидные попытки не засчитываются) и в конце
-     * атомарно заменяет текущую коллекцию на новую.</p>
-     *
-     * @throws StudentValidationException не пробрасывается наружу -
-     *                                    перехватывается в {@link #readStudentSafely()}
+     * Заполняет коллекцию выбранным способом.
+     * <p>Сначала спрашивает длину, затем в зависимости от {@code source}
+     * вызывает соответствующий метод {@link StudentFiller}. В случае
+     * ошибки (например, файл не найден или в нём меньше валидных строк,
+     * чем запрошено) печатает сообщение и оставляет коллекцию нетронутой.</p>
+     * @param source источник данных для заполнения
      */
-    private static void fillManually() {
-        System.out.println();
-        System.out.println("Ручное заполнение коллекции студентов.");
-
-        if (!students.isEmpty() && !confirmOverwrite()) {
-            System.out.println("Заполнение отменено, текущая коллекция сохранена.");
+    private static void fill(Source source) {
+        StudentList created;
+        try {
+            created = switch (source) {
+                case MANUAL -> {
+                    int size = readSize();
+                    yield size == -1 ? null : StudentFiller.manual(size, SCANNER);
+                }
+                case RANDOM -> {
+                    int size = readSize();
+                    yield size == -1 ? null : StudentFiller.random(size);
+                }
+                case FILE -> {
+                    String path = readLine("Путь к файлу: ").trim();
+                    if (path.isEmpty()) {
+                        System.out.println("Путь не задан, заполнение отменено.");
+                        yield null;
+                    }
+                    yield StudentFiller.fromFile(Path.of(path));
+                }
+            };
+        } catch (RuntimeException e) {
+            System.out.println("Ошибка заполнения: " + e.getMessage());
             return;
         }
-
-        System.out.println("Правила:");
-        System.out.println("  groupNumber - 2-4 заглавные буквы, дефис, 1-4 цифры (например, ИС-21)");
-        System.out.println("  averageGrade - число от 0.0 до 5.0");
-        System.out.println("  recordBookNumber - 6-10 цифр");
-
-        int size = readSize();
-        if (size == -1) {
+        if (created == null) {
             return;
         }
-
-        List<Student> newStudents = new ArrayList<>();
-        int created = 0;
-        int attempt = 1;
-
-        while (created < size) {
-            System.out.println();
-            System.out.println("Студент #" + (created + 1) + " из " + size
-                + " (попытка " + attempt + "):");
-
-            Student student = readStudentSafely();
-            attempt++;
-
-            if (student != null) {
-                newStudents.add(student);
-                created++;
-                System.out.println("Добавлен: " + student);
-            } else {
-                System.out.println("Студент не создан, повторите ввод.");
-            }
-        }
-
-        // Перезаписываем только после того, как новый набор полностью собран
-        students = newStudents;
-
-        System.out.println();
+        students = created;
         System.out.println("Коллекция заполнена: " + students.size() + " студентов.");
-    }
-
-    /**
-     * Спрашивает у пользователя подтверждение замены существующей
-     * коллекции.
-     * <p>Понимает ответы {@code y}, {@code yes}, {@code д}, {@code да}
-     * без учёта регистра и пробелов по краям.</p>
-     *
-     * @return {@code true}, если пользователь подтвердил перезапись,
-     *         {@code false} в противном случае
-     */
-    private static boolean confirmOverwrite() {
-        System.out.println("В коллекции уже " + students.size() + " студентов.");
-        System.out.println("Новое заполнение заменит текущую коллекцию.");
-        String answer = readLine("Продолжить? (y/n): ").trim().toLowerCase();
-        return answer.equals("y") || answer.equals("yes") || answer.equals("д") || answer.equals("да");
     }
     /**
      * Запрашивает у пользователя длину коллекции в допустимом диапазоне.
@@ -160,46 +127,13 @@ public class Main {
                 System.out.println("Заполнение отменено.");
                 return -1;
             }
-
             if (size < MIN_SIZE || size > MAX_SIZE) {
                 System.out.println("Недопустимая длина. Введите от "
                     + MIN_SIZE + " до " + MAX_SIZE + ".");
                 continue;
             }
-
             return size;
         }
-    }
-
-    /**
-     * Читает данные одного студента и пытается создать объект через
-     * {@link model.Student.Builder}.
-     * <p>Ловит {@link NumberFormatException} (если средний балл не число)
-     * и {@link StudentValidationException} (если поле не прошло
-     * валидацию). При ошибке печатает сообщение и возвращает
-     * {@code null}.</p>
-     * @return созданный {@link Student} или {@code null}, если данные
-     *         некорректны
-     */
-    private static Student readStudentSafely() {
-        String groupNumber = readLine("  groupNumber: ");
-        String averageGradeRaw = readLine("  averageGrade: ");
-        String recordBookNumber = readLine("  recordBookNumber: ");
-
-        try {
-            double averageGrade = Double.parseDouble(averageGradeRaw.trim());
-
-            return Student.builder()
-                .groupNumber(groupNumber)
-                .averageGrade(averageGrade)
-                .recordBookNumber(recordBookNumber)
-                .build();
-        } catch (NumberFormatException e) {
-            System.out.println("Ошибка: averageGrade должен быть числом.");
-        } catch (StudentValidationException e) {
-            System.out.println("Ошибка валидации: " + e.getMessage());
-        }
-        return null;
     }
 
     /**
@@ -224,15 +158,12 @@ public class Main {
      * <p>После вызова {@code students.isEmpty() == true}.</p>
      */
     private static void clearStudents() {
-        students = new ArrayList<>();
+        students = new StudentList();
         System.out.println("Коллекция очищена.");
     }
 
     /**
      * Читает целое число из консоли с повторным запросом при ошибке.
-     * <p>Использует {@link Scanner#nextLine()} и {@link Integer#parseInt}
-     * для корректной обработки ввода. При {@code null} (закрытый поток)
-     * возвращает {@code 0}.</p>
      * @param prompt приглашение к вводу, выводимое перед чтением
      * @return введённое целое число
      */
