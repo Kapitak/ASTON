@@ -71,10 +71,10 @@ public final class Student {
      */
     @Override
     public String toString() {
-        return "Student{" +
-            "groupNumber='" + groupNumber + '\'' +
-            ", averageGrade=" + averageGrade +
-            ", recordBookNumber=" + recordBookNumber +
+        return "Студент{" +
+            "Номер группы='" + groupNumber + '\'' +
+            ", Средний балл=" + averageGrade +
+            ", Номер зачётки=" + recordBookNumber +
             '}';
     }
 
