@@ -2,9 +2,6 @@ package model;
 
 import java.util.*;
 
-/**
- * не сделано:  remove(idx) remove(obj)
- * итератор не работает, добавить modCount*/
 public class StudentList extends AbstractList<Student> {
     private int size;
     private Student[] data;
