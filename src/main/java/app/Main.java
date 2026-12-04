@@ -43,6 +43,7 @@ public class Main {
                 case 5 -> SortMenu.chooseAndSort(students, SCANNER);
                 case 6 -> ParitySortMenu.sortByParity(students, SCANNER);
                 case 7 -> clearStudents();
+                case 8 -> FileAndCountMenu.writeAndCount(students, SCANNER);
                 case 0 -> {
                     running = false;
                     System.out.println("Выход из программы.");
@@ -68,6 +69,7 @@ public class Main {
         System.out.println("5. Выбрать алгоритм сортировки");
         System.out.println("6. Отсортировать коллекцию");
         System.out.println("7. Очистить коллекцию");
+        System.out.println("8. Записать в файл и подсчитать N");
         System.out.println("0. Выход");
     }
 
