@@ -40,8 +40,8 @@ public class Main {
                 case 2 -> fill(Source.RANDOM);
                 case 3 -> fill(Source.FILE);
                 case 4 -> printStudents();
-               // case 5 -> chooseSorting(); НЕТУ!!!
-               // case 6 -> performSorting(); НЕТУ!!!!
+                case 5 -> SortMenu.chooseAndSort(students, SCANNER);
+                case 6 -> ParitySortMenu.sortByParity(students, SCANNER);
                 case 7 -> clearStudents();
                 case 0 -> {
                     running = false;
