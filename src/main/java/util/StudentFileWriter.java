@@ -10,8 +10,15 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
 
+/**
+ * Утилита для сохранения списка студентов в файл.
+ * Данные записываются в текстовом формате с разделителем ';'.
+ */
 public class StudentFileWriter {
-
+    /**
+     * Добавляет информацию о студентах в конец указанного файла.
+     * Если файл не существует, он будет создан.
+     */
     public static void appendToFile(Path path, List<Student> students) {
         if (students == null || students.isEmpty()) {
             return;

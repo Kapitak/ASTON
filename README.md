@@ -116,15 +116,20 @@ ASTON/
 │   │   └──                    # Основной код
 │   │       ├── app/           # Main
 │   │       ├── exception/     # StudentValidationException
-│   │       ├── model/         # Student + Builder
+│   │       ├── model/         # Student, Builder, StudentList
+│   │       ├── sorting/       # SortStrategy
+│   │       ├── util/          # MultiThredCounter, StudentFileWriter
 │   │       └── validation/    # StudentValidator
-│   └── test/                 # Тесты
+│   └── test/                  # Тесты
 │       └── java/
-│           └── tests/          # StudentManualTest
+│           └── tests/         # StudentManualTest, MultiThreadCounterManualTest, StudentFileWriterTest,
+│                              # StudentListManualTest
+│
 ├── .editorconfig              # Единый стиль оформления кода
 ├── .gitignore                 # Фильтр файлов
 ├── pom.xml                    # Maven-конфигурация
-└── README.md
+├── README.md
+└── students.txt
 ```
 
 ---
