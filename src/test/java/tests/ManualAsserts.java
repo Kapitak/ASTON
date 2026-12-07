@@ -4,7 +4,15 @@ public class ManualAsserts {
 
     private ManualAsserts() {
     }
-
+    /**
+     * Проверяет равенство двух объектов с использованием {@link Object#equals(Object)}.
+     * Безопасно обрабатывает ситуацию, когда {@code expected} равен {@code null}.
+     *
+     * @param expected ожидаемое значение
+     * @param actual   фактическое значение
+     * @param message  сообщение при провале
+     * @throws AssertionError если значения не равны
+     */
     public static void assertEquals(Object expected, Object actual, String message) {
         if (expected == null ? actual != null : !expected.equals(actual)) {
             throw new AssertionError(
@@ -52,13 +60,23 @@ public class ManualAsserts {
             throw new AssertionError(message);
         }
     }
-
+    /**
+     * Проверяет, что условие ложно ({@code false}).
+     * @param condition проверяемое условие
+     * @param message   сообщение при провале
+     * @throws AssertionError если условие истинно
+     */
     public static void assertFalse(boolean condition, String message) {
         if (condition) {
             throw new AssertionError(message);
         }
     }
-
+    /**
+     * Проверяет, что переданный объект равен {@code null}.
+     * @param actual  фактическое значение
+     * @param message сообщение при провале
+     * @throws AssertionError если объект не равен {@code null}
+     */
     public static void assertNull(Object actual, String message) {
         if (actual != null) {
             throw new AssertionError(
@@ -66,6 +84,12 @@ public class ManualAsserts {
         }
     }
 
+    /**
+     * Проверяет, что переданный объект не равен {@code null}.
+     * @param actual  фактическое значение
+     * @param message сообщение при провале
+     * @throws AssertionError если объект равен {@code null}
+     */
     public static void assertNotNull(Object actual, String message) {
         if (actual == null) {
             throw new AssertionError(message + ". Ожидался не-null объект");

@@ -15,13 +15,9 @@ public class MultiThreadCounter {
         // число ядер
         int cores = 2; //Runtime.getRuntime().availableProcessors();
         int size = students.size();
-        System.out.println("Размер " + size);
 
-        System.out.println("Многопоточный подсчёт на " + cores + " ядрах");
-
+        //размер чанка
         int chunkSize = size/cores;
-        System.out.printf("Размер чанков %d ", chunkSize);
-        System.out.println();
 
         //лист тасков
         List<Callable<Integer>> tasks = new ArrayList<>();
@@ -31,7 +27,6 @@ public class MultiThreadCounter {
             //задавать диапазон для каждого ядра
             int start = chunkSize*i;
             int end = (i == cores - 1)? size: start + chunkSize;
-            System.out.println("Начало " + start + " конец " + end);
 
             tasks.add(() -> {
                 int counter = 0;

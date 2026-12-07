@@ -5,6 +5,7 @@ import java.util.*;
 public class StudentList extends AbstractList<Student> {
     private int size;
     private Student[] data;
+    // modCount наследуется из AbstractList и нужен для корректной работы Iterator/for-each
     public StudentList() {
         this(10);
     }
@@ -60,6 +61,7 @@ public class StudentList extends AbstractList<Student> {
         if (size == data.length) {
             data = Arrays.copyOf(data, data.length * 2);
         }
+        // Сдвигаем элементы вправо, освобождая место по индексу
         System.arraycopy(data, index, data, index + 1,size - index);
         data[index] = e;
         size++;
@@ -74,6 +76,7 @@ public class StudentList extends AbstractList<Student> {
         Student oldValue = (Student) data[index];
         final int newSize;
         if ((newSize = size - 1) > index)
+            // Сдвигаем элементы влево после удаления
             System.arraycopy(data, index + 1, data, index, newSize - index);
         data[size = newSize] = null;
         modCount++;
