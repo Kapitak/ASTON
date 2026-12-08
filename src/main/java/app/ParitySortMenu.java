@@ -2,42 +2,90 @@ package app;
 
 import model.Student;
 import model.StudentList;
-
 import java.util.Comparator;
 import java.util.Scanner;
 
 public class ParitySortMenu {
 
-     // Сортирует список по чётности номера зачётки:
-     // сначала чётные (по возрастанию), затем нечётные (по возрастанию).
+    public static void bubbleSort(Student[] array, Comparator<Student> cmp) {
+        int n = array.length;
+        for (int i = 0; i < n - 1; i++) {
+            boolean swapped = false;
+            for (int j = 0; j < n - 1 - i; j++) {
+                if (cmp.compare(array[j], array[j + 1]) > 0) {
+                    Student tmp = array[j];
+                    array[j] = array[j + 1];
+                    array[j + 1] = tmp;
+                    swapped = true;
+                }
+            }
+            if (!swapped) break;
+        }
+    }
+
+    public static void insertionSort(Student[] array, Comparator<Student> cmp) {
+        int n = array.length;
+        for (int i = 1; i < n; i++) {
+            Student key = array[i];
+            int j = i - 1;
+            while (j >= 0 && cmp.compare(array[j], key) > 0) {
+                array[j + 1] = array[j];
+                j--;
+            }
+            array[j + 1] = key;
+        }
+    }
+
+    // 1. Метод для работы в программе (с выбором алгоритма)
     public static void sortByParity(StudentList list, Scanner scanner) {
-        System.out.println("Сортировка по чётности номера зачётки:");
-        System.out.println("1 - Сначала чётные, затем нечётные");
-        System.out.println("2 - Сначала нечётные, затем чётные");
+        if (list == null || list.size() <= 1) return;
 
-        int choice = readInt(scanner, "Ваш выбор: ", 1, 2);
+        System.out.println("Выберите алгоритм сортировки четных элементов:");
+        System.out.println("1 - Пузырьковая");
+        System.out.println("2 - Вставками");
+        int algo = readInt(scanner, "Ваш выбор: ", 1, 2);
 
-        Comparator<Student> parityComparator = (s1, s2) -> {
-            boolean even1 = s1.getRecordBookNumber() % 2 == 0;
-            boolean even2 = s2.getRecordBookNumber() % 2 == 0;
+        // Вызываем основной метод и передаем выбранный алгоритм
+        sortByParity(list, algo);
 
-            int parityCompare;
-            if (choice == 1) {
-                // чётные (true) идут первыми
-                parityCompare = Boolean.compare(!even1, !even2);
-            } else {
-                // нечётные (false) идут первыми
-                parityCompare = Boolean.compare(even1, even2);
+        System.out.println("Список отсортирован: четные по возрастанию, нечетные остались на местах.");
+    }
+
+    // 2. Перегруженный метод для тестов (без Scanner). По умолчанию использует пузырек (algo = 1)
+    public static void sortByParity(StudentList list) {
+        sortByParity(list, 1);
+    }
+
+    // 3. Внутренний метод с самой логикой
+    private static void sortByParity(StudentList list, int algo) {
+        if (list == null || list.size() <= 1) return;
+
+        int[] evenIndices = new int[list.size()];
+        Student[] evenStudents = new Student[list.size()];
+        int evenCount = 0;
+
+        for (int i = 0; i < list.size(); i++) {
+            Student s = list.get(i);
+            if (s.getRecordBookNumber() % 2 == 0) {
+                evenIndices[evenCount] = i;
+                evenStudents[evenCount] = s;
+                evenCount++;
             }
+        }
 
-            if (parityCompare != 0) {
-                return parityCompare;
-            }
-            return Long.compare(s1.getRecordBookNumber(), s2.getRecordBookNumber());
-        };
+        Student[] toSort = new Student[evenCount];
+        System.arraycopy(evenStudents, 0, toSort, 0, evenCount);
 
-        list.sort(parityComparator);
-        System.out.println("Список отсортирован по чётности номера зачётки.");
+        Comparator<Student> naturalCmp = Comparator.comparingLong(Student::getRecordBookNumber);
+        if (algo == 1) {
+            bubbleSort(toSort, naturalCmp);
+        } else {
+            insertionSort(toSort, naturalCmp);
+        }
+
+        for (int i = 0; i < evenCount; i++) {
+            list.set(evenIndices[i], toSort[i]);
+        }
     }
 
     private static int readInt(Scanner scanner, String prompt, int min, int max) {
