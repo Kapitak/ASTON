@@ -2,12 +2,18 @@ package app;
 
 import model.Student;
 import model.StudentList;
+import sorting.BubbleSort;
+import sorting.InsertionSort;
+import sorting.SortStrategy;
+
+import java.util.Arrays;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Scanner;
 
 public class ParitySortMenu {
 
-    public static void bubbleSort(Student[] array, Comparator<Student> cmp) {
+/*    public static void bubbleSort(Student[] array, Comparator<Student> cmp) {
         int n = array.length;
         for (int i = 0; i < n - 1; i++) {
             boolean swapped = false;
@@ -34,7 +40,7 @@ public class ParitySortMenu {
             }
             array[j + 1] = key;
         }
-    }
+    }*/
 
     // 1. Метод для работы в программе (с выбором алгоритма)
     public static void sortByParity(StudentList list, Scanner scanner) {
@@ -76,12 +82,20 @@ public class ParitySortMenu {
         Student[] toSort = new Student[evenCount];
         System.arraycopy(evenStudents, 0, toSort, 0, evenCount);
 
+        /*интеграция стратегии*/
         Comparator<Student> naturalCmp = Comparator.comparingLong(Student::getRecordBookNumber);
+
+        List<Student> studentsView = Arrays.asList(toSort);
+
+        SortStrategy<Student> strategy;
         if (algo == 1) {
-            bubbleSort(toSort, naturalCmp);
+            strategy = new BubbleSort<>(naturalCmp);
         } else {
-            insertionSort(toSort, naturalCmp);
+            strategy = new InsertionSort<>(naturalCmp);
         }
+
+        strategy.sort(studentsView);
+
 
         for (int i = 0; i < evenCount; i++) {
             list.set(evenIndices[i], toSort[i]);
