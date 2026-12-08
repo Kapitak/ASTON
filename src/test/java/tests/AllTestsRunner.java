@@ -22,6 +22,12 @@ public class AllTestsRunner {
             System.out.println("\n--- Запуск тестов MultiThreadCounter ---");
             MultiThreadCounterManualTest.main(args);
 
+            System.out.println("\n--- Запуск тестов SortingManualTest ---");
+            SortingManualTest.main(args);
+
+            System.out.println("\n--- Запуск тестов SortStrategyTest ---");
+            SortStrategyTest.main(args);
+
 
             System.out.println("\n========================================");
             System.out.println("ВСЕ ТЕСТЫ ПРОЙДЕНЫ УСПЕШНО!");

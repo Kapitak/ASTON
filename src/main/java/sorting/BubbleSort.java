@@ -7,8 +7,6 @@ import java.util.List;
 public class BubbleSort<T> implements SortStrategy<T> {
     private final Comparator<T> comparator;
 
-
-
     public BubbleSort(Comparator<T> comparator) {//Передаем способ сравнения без привязки к Student
         this.comparator = comparator;
     }
