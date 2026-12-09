@@ -4,6 +4,9 @@ import model.Student;
 import model.StudentList;
 import sorting.BubbleSort;
 import sorting.InsertionSort;
+import sorting.comparator.AverageGradeComparator;
+import sorting.comparator.GroupComparator;
+import sorting.comparator.RecordBookComparator;
 
 import java.util.Comparator;
 import java.util.Scanner;
@@ -27,22 +30,22 @@ public class SortMenu {
         Comparator<Student> comparator;
         switch (choice) {
             case 1:
-                comparator = Comparator.comparing(Student::getGroupNumber);
+                comparator = new GroupComparator();//Comparator.comparing(Student::getGroupNumber);
                 break;
             case 2:
-                comparator = Comparator.comparingDouble(Student::getAverageGrade).reversed();
+                comparator = new AverageGradeComparator().reversed();  //Comparator.comparingDouble(Student::getAverageGrade).reversed();
                 break;
             case 3:
-                comparator = Comparator.comparingLong(Student::getRecordBookNumber);
+                comparator = new RecordBookComparator();
                 break;
             case 4:
-                comparator = Comparator.comparingDouble(Student::getAverageGrade);
+                comparator = new AverageGradeComparator();//Comparator.comparingDouble(Student::getAverageGrade);
                 break;
             default:
                 throw new IllegalStateException("Недопустимый выбор");
         }
 
-        boolean isNumeric = (choice != 1);
+        boolean isNumeric = (choice == 3);
         chooseAndExecuteSort(students, scanner, comparator, isNumeric);
 
         System.out.println("Список отсортирован.");
