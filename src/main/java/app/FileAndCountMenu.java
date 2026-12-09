@@ -11,9 +11,9 @@ import java.util.Scanner;
 public class FileAndCountMenu {
 
     public static void writeAndCount(StudentList list, Scanner scanner) {
-        Path outPath = Path.of("students_out.txt");
+        /*Path outPath = Path.of("students_out.txt");
         StudentFileWriter.appendToFile(outPath, list);
-        System.out.println("Список записан в файл: " + outPath.toAbsolutePath());
+        System.out.println("Список записан в файл: " + outPath.toAbsolutePath());*/
 
         System.out.println("\nВведите студента для подсчёта вхождений (N):");
         System.out.print("Номер группы: ");

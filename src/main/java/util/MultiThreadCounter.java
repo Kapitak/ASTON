@@ -13,7 +13,7 @@ public class MultiThreadCounter {
             return 0;
         }
         // число ядер
-        int cores = 2; //Runtime.getRuntime().availableProcessors();
+        int cores = Runtime.getRuntime().availableProcessors();
         int size = students.size();
 
         //размер чанка

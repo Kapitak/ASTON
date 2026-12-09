@@ -43,7 +43,7 @@ public class ParitySortMenu {
     }*/
 
     // 1. Метод для работы в программе (с выбором алгоритма)
-    public static void sortByParity(StudentList list, Scanner scanner) {
+/*    public static void sortByParity(StudentList list, Scanner scanner) {
         if (list == null || list.size() <= 1) return;
 
         System.out.println("Выберите алгоритм сортировки четных элементов:");
@@ -55,15 +55,16 @@ public class ParitySortMenu {
         sortByParity(list, algo);
 
         System.out.println("Список отсортирован: четные по возрастанию, нечетные остались на местах.");
-    }
+    }*/
 
     // 2. Перегруженный метод для тестов (без Scanner). По умолчанию использует пузырек (algo = 1)
     public static void sortByParity(StudentList list) {
-        sortByParity(list, 1);
+        Comparator<Student> defaultCmp = Comparator.comparingLong(Student::getRecordBookNumber);
+        sortByParity(list, 1, defaultCmp);
     }
 
     // 3. Внутренний метод с самой логикой
-    private static void sortByParity(StudentList list, int algo) {
+    public static void sortByParity(StudentList list, int algo, Comparator<Student> comparator) {
         if (list == null || list.size() <= 1) return;
 
         int[] evenIndices = new int[list.size()];
@@ -83,15 +84,15 @@ public class ParitySortMenu {
         System.arraycopy(evenStudents, 0, toSort, 0, evenCount);
 
         /*интеграция стратегии*/
-        Comparator<Student> naturalCmp = Comparator.comparingLong(Student::getRecordBookNumber);
+        //Comparator<Student> naturalCmp = Comparator.comparingLong(Student::getRecordBookNumber);
 
         List<Student> studentsView = Arrays.asList(toSort);
 
         SortStrategy<Student> strategy;
         if (algo == 1) {
-            strategy = new BubbleSort<>(naturalCmp);
+            strategy = new BubbleSort<>(comparator);
         } else {
-            strategy = new InsertionSort<>(naturalCmp);
+            strategy = new InsertionSort<>(comparator);
         }
 
         strategy.sort(studentsView);

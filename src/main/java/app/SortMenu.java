@@ -2,21 +2,27 @@ package app;
 
 import model.Student;
 import model.StudentList;
+import sorting.BubbleSort;
+import sorting.InsertionSort;
 
 import java.util.Comparator;
 import java.util.Scanner;
+;
 
 public class SortMenu {
 
 
-    public static void chooseAndSort(StudentList list, Scanner scanner) {
-        System.out.println("Выберите стратегию сортировки:");
+    public static void chooseAndSort(StudentList students, Scanner scanner) {
+        System.out.println("\n Выберите стратегию сортировки:");
         System.out.println("1 - По номеру группы (по возрастанию)");
         System.out.println("2 - По среднему баллу (по убыванию)");
         System.out.println("3 - По номеру зачётки (по возрастанию)");
         System.out.println("4 - По среднему баллу (по возрастанию)");
+        System.out.println("0 - Назад в главное меню");
 
-        int choice = readInt(scanner, "Ваш выбор: ", 1, 4);
+        int choice = readInt(scanner, "Ваш выбор: ", 0, 4);
+
+        if (choice == 0) return;
 
         Comparator<Student> comparator;
         switch (choice) {
@@ -36,9 +42,48 @@ public class SortMenu {
                 throw new IllegalStateException("Недопустимый выбор");
         }
 
-        list.sort(comparator);
+        boolean isNumeric = (choice != 1);
+        chooseAndExecuteSort(students, scanner, comparator, isNumeric);
+
         System.out.println("Список отсортирован.");
     }
+
+    private static void chooseAndExecuteSort(StudentList students, Scanner scanner, Comparator<Student> comparator, boolean isNumeric) {
+        while (true) {
+            System.out.println("\n=== ВЫБОР АЛГОРИТМА ===");
+            System.out.println("1. BubbleSort");
+            System.out.println("2. InsertionSort");
+            if (isNumeric) {
+                System.out.println("3. BubbleSort (только чётные)");
+                System.out.println("4. InsertionSort (только чётные)");
+            } else {
+                System.out.println("Алгоритмы для чётных доступны только для числовых полей.");
+            }
+            System.out.println("0. Отмена (назад к выбору поля)");
+
+            int maxAlgo = isNumeric ? 4 : 2;
+            int algoChoice = readInt(scanner, "Ваш выбор: ", 0, maxAlgo);
+
+            if (algoChoice == 0) return;
+            if (algoChoice < 1 || algoChoice > maxAlgo) {
+                System.out.println("Неверный выбор алгоритма.");
+                continue;
+            }
+
+            executeSort(students, comparator, algoChoice);
+            System.out.println("Сортировка выполнена.");
+            return;
+        }
+    }
+    private static void executeSort(StudentList students, Comparator<Student> comparator, int algoChoice) {
+        switch (algoChoice) {
+            case 1 -> new BubbleSort<>(comparator).sort(students);
+            case 2 -> new InsertionSort<>(comparator).sort(students);
+            case 3 -> ParitySortMenu.sortByParity(students, 1, comparator); // Bubble чет
+            case 4 -> ParitySortMenu.sortByParity(students, 2, comparator); // Insertion чет
+        }
+    }
+
 
     private static int readInt(Scanner scanner, String prompt, int min, int max) {
         while (true) {
