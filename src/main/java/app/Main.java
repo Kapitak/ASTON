@@ -2,6 +2,7 @@ package app;
 
 import model.StudentFiller;
 import model.StudentList;
+import util.StudentFileWriter;
 
 import java.nio.file.Path;
 import java.util.Scanner;
@@ -36,14 +37,12 @@ public class Main {
             int choice = readInt("Ваш выбор: ");
 
             switch (choice) {
-                case 1 -> fill(Source.MANUAL);
-                case 2 -> fill(Source.RANDOM);
-                case 3 -> fill(Source.FILE);
-                case 4 -> printStudents();
-                case 5 -> SortMenu.chooseAndSort(students, SCANNER);
-                case 6 -> ParitySortMenu.sortByParity(students, SCANNER);
-                case 7 -> clearStudents();
-                case 8 -> FileAndCountMenu.writeAndCount(students, SCANNER);
+                case 1 -> handleFilling();
+                case 2 -> handleSorting();
+                case 3 -> printStudents();
+                case 4 -> handleMultiThreadCount();
+                case 5 -> clearStudents();
+                case 6 -> handleWriteToFile();
                 case 0 -> {
                     running = false;
                     System.out.println("Выход из программы.");
@@ -61,15 +60,16 @@ public class Main {
      * <p>Содержит пункты 'заполнить вручную', 'показать всех',
      * 'очистить коллекцию' и 'выход'.</p>
      */
+    // ================== главное меню =========================
     private static void printMenu() {
-        System.out.println("\n1. Заполнить вручную");
-        System.out.println("2. Заполнить случайными значениями");
-        System.out.println("3. Заполнить из файла");
-        System.out.println("4. Показать всех студентов");
-        System.out.println("5. Выбрать алгоритм сортировки");
-        System.out.println("6. Отсортировать коллекцию");
-        System.out.println("7. Очистить коллекцию");
-        System.out.println("8. Записать в файл и подсчитать N");
+        System.out.println("\n=== ГЛАВНОЕ МЕНЮ ===");
+        System.out.println("Текущий размер коллекции: " + students.size());
+        System.out.println("1. Заполнить коллекцию");
+        System.out.println("2. Сортировка");
+        System.out.println("3. Показать коллекцию");
+        System.out.println("4. Многопоточный подсчет N");
+        System.out.println("5. Очистить коллекцию");
+        System.out.println("6. Запись в файл (добавление)");
         System.out.println("0. Выход");
     }
 
@@ -79,8 +79,30 @@ public class Main {
      * вызывает соответствующий метод {@link StudentFiller}. В случае
      * ошибки (например, файл не найден или в нём меньше валидных строк,
      * чем запрошено) печатает сообщение и оставляет коллекцию нетронутой.</p>
-     * @param source источник данных для заполнения
      */
+
+    //==================== заполнение ==============================
+    private static void handleFilling() {
+        while(true) {
+            System.out.println("\n ==== Заполнение коллекции ===");
+            System.out.println("1 - Вручную");
+            System.out.println("2 - Из файла");
+            System.out.println("3 - Генератор (случайные)");
+            System.out.println("0 - Назад");
+
+            int choice = readInt("Ваш выбор:");
+
+            switch (choice) {
+                case 1 -> fill(Source.MANUAL);
+                case 2 -> fill(Source.FILE);
+                case 3 -> fill(Source.RANDOM);
+                case 0 -> {
+                    return;
+                }
+                default -> System.out.println("Неверный пункт меню.");
+            }
+        }
+    }
     private static void fill(Source source) {
         StudentList created;
         try {
@@ -138,10 +160,21 @@ public class Main {
         }
     }
 
+    // =====================  сортировки ==================
+    public static void handleSorting() {
+        if (students.isEmpty()) {
+            System.out.println("Коллекция пуста. Сначала заполните её.");
+            return;
+        }
+
+        SortMenu.chooseAndSort(students, SCANNER);
+    }
+
     /**
      * Печатает всех студентов текущей коллекции с порядковыми номерами.
      * <p>Если коллекция пуста, выводит соответствующее сообщение.</p>
      */
+    // =================== показать коллекцию ================
     private static void printStudents() {
         System.out.println();
         if (students.isEmpty()) {
@@ -159,10 +192,37 @@ public class Main {
      * списком.
      * <p>После вызова {@code students.isEmpty() == true}.</p>
      */
+    // ================== очистить коллекцию ================
     private static void clearStudents() {
         students = new StudentList();
         System.out.println("Коллекция очищена.");
     }
+
+    // ================== многопоточность ====================
+    private static void handleMultiThreadCount() {
+        System.out.println("Реализация многопоточного подсчета");
+        FileAndCountMenu.writeAndCount(students, SCANNER);
+    }
+
+    // =================== запись в файл =====================
+    private static void handleWriteToFile() {
+        if (students.isEmpty()) {
+            System.out.println("Коллекция пустая");
+            return;
+        }
+        String path = readLine("Путь к файлу для записи: ").trim();
+        if (path.isEmpty()) {
+            System.out.println("Путь не задан, запись отменена.");
+            return;
+        }
+        try {
+            StudentFileWriter.appendToFile(Path.of(path), students);
+            System.out.println("Коллекция записана в файл: " + path);
+        } catch (RuntimeException e) {
+            System.out.println("Ошибка записи: " + e.getMessage());
+        }
+    }
+
 
     /**
      * Читает целое число из консоли с повторным запросом при ошибке.
