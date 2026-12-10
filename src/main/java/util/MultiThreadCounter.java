@@ -13,8 +13,8 @@ public class MultiThreadCounter {
             return 0;
         }
         // число ядер
-        int cores = Runtime.getRuntime().availableProcessors();
         int size = students.size();
+        int cores = Math.min(Runtime.getRuntime().availableProcessors(), size);
 
         //размер чанка
         int chunkSize = size/cores;
@@ -50,6 +50,7 @@ public class MultiThreadCounter {
             }
             return totalCount;
         } catch (InterruptedException | ExecutionException e) {
+            Thread.currentThread().interrupt();
             throw new RuntimeException("Ошибка при многопоточном подсчете", e);
         } finally {
             executor.shutdown();

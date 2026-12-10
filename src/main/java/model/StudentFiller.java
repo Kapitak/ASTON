@@ -64,7 +64,7 @@ public final class StudentFiller {
     /**
      * Заполняет коллекцию студентами из файла с явным потоком вывода.
      * @param path путь к файлу
-     * @return кастомная коллекция из {@code size} студентов
+     * @return кастомная коллекция
      * @throws UncheckedIOException если файл не удаётся прочитать
      * @throws IllegalStateException если в файле меньше {@code size} валидных строк
      * @throws IllegalArgumentException если {@code size < 0}
@@ -78,6 +78,41 @@ public final class StudentFiller {
                 .map(line -> parseStudentSafely(line, System.out))
                 .flatMap(Optional::stream)
                 .collect(Collectors.toCollection(StudentList::new));
+        } catch (IOException e) {
+            throw new UncheckedIOException("Не удалось прочитать файл: " + path, e);
+        }
+    }
+
+    /**
+    * Заполняет коллекцию ровно {@code size} валидными студентами из файла.
+    * <p>Читает файл построчно, пропускает пустые и невалидные строки,
+    * берёт первые {@code size} подходящих. Если подходящих меньше —
+    * бросает {@link IllegalStateException}.</p>
+    * @param path путь к файлу
+     * @param size требуемое количество студентов
+     * @return кастомная коллекция ровно из {@code size} студентов
+     * @throws UncheckedIOException если файл не удаётся прочитать
+     * @throws IllegalStateException если в файле меньше {@code size} валидных строк
+     * @throws IllegalArgumentException если {@code size < 0}
+     */
+    public static StudentList fromFile(Path path, int size) {
+        requireNonNegative(size, "size");
+        Objects.requireNonNull(path, "path");
+
+        try (Stream<String> lines = Files.lines(path)) {
+            StudentList result = lines
+                .filter(line -> !line.isBlank())
+                .map(line -> parseStudentSafely(line, System.out))
+                .flatMap(Optional::stream)
+                .limit(size)
+                .collect(Collectors.toCollection(StudentList::new));
+
+            if (result.size() < size) {
+                throw new IllegalStateException(
+                    "В файле " + path + " только " + result.size()
+                        + " валидных студентов, требуется " + size);
+            }
+            return result;
         } catch (IOException e) {
             throw new UncheckedIOException("Не удалось прочитать файл: " + path, e);
         }

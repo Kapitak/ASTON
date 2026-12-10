@@ -10,12 +10,11 @@ public class StudentList extends AbstractList<Student> {
         this(10);
     }
     public StudentList(int capacity) {
-        if (capacity >= 0) {
-            this.data = new Student[capacity];
-        } else {
-            throw new IllegalArgumentException("Недопустимая capacity: "+ capacity);
+        if (capacity < 0) {
+            throw new IllegalArgumentException("Недопустимая capacity: " + capacity);
         }
-        size = 0;
+        this.data = new Student[Math.max(1, capacity)];
+        this.size = 0;
     }
 
     @Override
@@ -59,7 +58,7 @@ public class StudentList extends AbstractList<Student> {
         if (index > size || index < 0)
             throw new IndexOutOfBoundsException("Индекс " + index + " выходит за пределы массива длиной " + size);
         if (size == data.length) {
-            data = Arrays.copyOf(data, data.length * 2);
+            data = Arrays.copyOf(data, Math.max(1, data.length * 2));
         }
         // Сдвигаем элементы вправо, освобождая место по индексу
         System.arraycopy(data, index, data, index + 1,size - index);
@@ -73,7 +72,7 @@ public class StudentList extends AbstractList<Student> {
         if (index >= size || index < 0) {
             throw new IndexOutOfBoundsException("Индекс " + index + " выходит за пределы массива длиной " + size);
         }
-        Student oldValue = (Student) data[index];
+        Student oldValue = data[index];
         final int newSize;
         if ((newSize = size - 1) > index)
             // Сдвигаем элементы влево после удаления

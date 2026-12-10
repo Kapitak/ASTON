@@ -10,11 +10,16 @@ import sorting.comparator.RecordBookComparator;
 
 import java.util.Comparator;
 import java.util.Scanner;
-;
+import java.util.function.Function;
 
 public class SortMenu {
 
-
+    private record FieldSortConfig(
+        Comparator<Student> sortComparator,
+        Comparator<Student> parityComparator,
+        Function<Student, Long> extractor,
+        boolean parityAvailable) {
+    }
     public static void chooseAndSort(StudentList students, Scanner scanner) {
         System.out.println("\n Выберите стратегию сортировки:");
         System.out.println("1 - По номеру группы (по возрастанию)");
@@ -27,36 +32,45 @@ public class SortMenu {
 
         if (choice == 0) return;
 
-        Comparator<Student> comparator;
-        switch (choice) {
-            case 1:
-                comparator = new GroupComparator();//Comparator.comparing(Student::getGroupNumber);
-                break;
-            case 2:
-                comparator = new AverageGradeComparator().reversed();  //Comparator.comparingDouble(Student::getAverageGrade).reversed();
-                break;
-            case 3:
-                comparator = new RecordBookComparator();
-                break;
-            case 4:
-                comparator = new AverageGradeComparator();//Comparator.comparingDouble(Student::getAverageGrade);
-                break;
-            default:
-                throw new IllegalStateException("Недопустимый выбор");
-        }
+        FieldSortConfig config = switch (choice) {
+            case 1 -> {
+                yield new FieldSortConfig(
+                new GroupComparator(),
+                new GroupComparator(),
+                s -> null,
+                false);
+            }
+            case 2 -> {
+               yield new FieldSortConfig(
+                    new AverageGradeComparator().reversed(),
+                    new AverageGradeComparator(),
+                    s -> (long) s.getAverageGrade(),
+                    true);
+            }
+            case 3 -> new FieldSortConfig(
+                new RecordBookComparator(),
+                new RecordBookComparator(),
+                s -> s.getRecordBookNumber(),
+                true);
+            case 4 -> new FieldSortConfig(
+                new AverageGradeComparator(),
+                new AverageGradeComparator(),
+                s -> (long) s.getAverageGrade(),
+                true);
+            default -> throw new IllegalStateException("Недопустимый выбор");
+        };
 
-        boolean isNumeric = (choice == 3);
-        chooseAndExecuteSort(students, scanner, comparator, isNumeric);
-
+        boolean parityAvailable = (choice == 3);
+        chooseAndExecuteSort(students, scanner, config);
         System.out.println("Список отсортирован.");
     }
 
-    private static void chooseAndExecuteSort(StudentList students, Scanner scanner, Comparator<Student> comparator, boolean isNumeric) {
+    private static void chooseAndExecuteSort(StudentList students, Scanner scanner,  FieldSortConfig config) {
         while (true) {
             System.out.println("\n=== ВЫБОР АЛГОРИТМА ===");
             System.out.println("1. BubbleSort");
             System.out.println("2. InsertionSort");
-            if (isNumeric) {
+            if (config.parityAvailable()) {
                 System.out.println("3. BubbleSort (только чётные)");
                 System.out.println("4. InsertionSort (только чётные)");
             } else {
@@ -64,7 +78,7 @@ public class SortMenu {
             }
             System.out.println("0. Отмена (назад к выбору поля)");
 
-            int maxAlgo = isNumeric ? 4 : 2;
+            int maxAlgo = config.parityAvailable() ? 4 : 2;
             int algoChoice = readInt(scanner, "Ваш выбор: ", 0, maxAlgo);
 
             if (algoChoice == 0) return;
@@ -73,17 +87,18 @@ public class SortMenu {
                 continue;
             }
 
-            executeSort(students, comparator, algoChoice);
+            executeSort(students, config, algoChoice);
             System.out.println("Сортировка выполнена.");
             return;
         }
     }
-    private static void executeSort(StudentList students, Comparator<Student> comparator, int algoChoice) {
+    private static void executeSort(StudentList students, FieldSortConfig config, int algoChoice) {
         switch (algoChoice) {
-            case 1 -> new BubbleSort<>(comparator).sort(students);
-            case 2 -> new InsertionSort<>(comparator).sort(students);
-            case 3 -> ParitySortMenu.sortByParity(students, 1, comparator); // Bubble чет
-            case 4 -> ParitySortMenu.sortByParity(students, 2, comparator); // Insertion чет
+            case 1 -> new BubbleSort<>(config.sortComparator()).sort(students);
+            case 2 -> new InsertionSort<>(config.sortComparator()).sort(students);
+            case 3 -> ParitySortMenu.sortByParity(students, 1, config.parityComparator(), config.extractor()); // Bubble чет
+            case 4 -> ParitySortMenu.sortByParity(students, 2, config.parityComparator(), config.extractor()); // Insertion чет
+            default -> throw new IllegalStateException("Недопустимый алгоритм");
         }
     }
 
