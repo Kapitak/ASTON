@@ -116,12 +116,25 @@ public class Main {
                     yield size == -1 ? null : StudentFiller.random(size);
                 }
                 case FILE -> {
+                    int requested = readInt("Длина: ");
+
+                    if (requested == -1) {
+                        System.out.println("Заполнение отменено.");
+                        yield null;
+                    }
+                    if (requested < 0 || requested > MAX_SIZE) {
+                        System.out.println("Недопустимая длина.");
+                        yield null;
+                    }
+
                     String path = readLine("Путь к файлу: ").trim();
                     if (path.isEmpty()) {
                         System.out.println("Путь не задан, заполнение отменено.");
                         yield null;
                     }
-                    yield StudentFiller.fromFile(Path.of(path));
+                    yield requested == 0
+                        ? StudentFiller.fromFile(Path.of(path))
+                        : StudentFiller.fromFile(Path.of(path), requested);
                 }
             };
         } catch (RuntimeException e) {
@@ -200,6 +213,10 @@ public class Main {
 
     // ================== многопоточность ====================
     private static void handleMultiThreadCount() {
+        if (students.isEmpty()) {
+            System.out.println("Коллекция пуста. Сначала заполните её.");
+            return;
+        }
         System.out.println("Реализация многопоточного подсчета");
         FileAndCountMenu.writeAndCount(students, SCANNER);
     }
@@ -215,9 +232,28 @@ public class Main {
             System.out.println("Путь не задан, запись отменена.");
             return;
         }
+        System.out.println("\nРежим записи:");
+        System.out.println("1 - Добавить в конец файла (append)");
+        System.out.println("2 - Перезаписать файл (overwrite)");
+        System.out.println("0 - Отмена");
+
+        int mode = readInt("Ваш выбор: ");
+        if (mode == 0) {
+            System.out.println("Запись отменена.");
+            return;
+        }
+        if (mode != 1 && mode != 2) {
+            System.out.println("Неверный пункт, запись отменена.");
+            return;
+        }
         try {
-            StudentFileWriter.appendToFile(Path.of(path), students);
-            System.out.println("Коллекция записана в файл: " + path);
+            if (mode == 1) {
+                StudentFileWriter.appendToFile(Path.of(path), students);
+                System.out.println("Коллекция добавлена в файл: " + path);
+            } else {
+                StudentFileWriter.overwriteFile(Path.of(path), students);
+                System.out.println("Файл перезаписан: " + path);
+            }
         } catch (RuntimeException e) {
             System.out.println("Ошибка записи: " + e.getMessage());
         }
@@ -232,8 +268,10 @@ public class Main {
     private static int readInt(String prompt) {
         while (true) {
             System.out.print(prompt);
-            String line = SCANNER.nextLine();
-            if (line == null) {
+            String line;
+            try {
+                line = SCANNER.nextLine();
+            } catch (java.util.NoSuchElementException e) {
                 return 0;
             }
             try {
@@ -249,7 +287,7 @@ public class Main {
      * для корректной обработки ввода. При {@code null} (закрытый поток)
      * возвращает {@code 0}.</p>
      * @param prompt приглашение к вводу, выводимое перед чтением
-     * @return введённое целое число
+     * @return введённая строка
      */
     private static String readLine(String prompt) {
         System.out.print(prompt);
